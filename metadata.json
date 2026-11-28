@@ -1,0 +1,6 @@
+{
+  "name": "BeaconMail — Cold Email Tracking Dashboard",
+  "description": "Cold email campaign analytics, real-time open and click tracking, contact management, and Gmail API integration dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

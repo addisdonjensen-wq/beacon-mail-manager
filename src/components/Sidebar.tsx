@@ -60,37 +60,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const quotaPercent = Math.min(100, Math.round((sentToday / dailyLimit) * 100));
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white dark:bg-[#111827] border-r border-slate-200 dark:border-slate-800 transition-colors duration-200">
-      {/* Top Brand & Nav */}
+    <div className="flex h-full flex-col justify-between bg-white dark:bg-[#1E1F20] border-r border-neutral-200 dark:border-[#2D2E30] transition-colors duration-200">
       <div>
-        <div className="flex h-16 items-center justify-between px-4 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="flex h-16 items-center justify-between px-4 border-b border-neutral-200/80 dark:border-[#2D2E30]">
           <div className={`flex items-center gap-3 overflow-hidden ${collapsed ? 'justify-center w-full' : ''}`}>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl gemini-gradient text-white shadow-sm">
               <Mail className="h-4.5 w-4.5" />
             </div>
             {!collapsed && (
-              <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-                BeaconMail
+              <span className="font-display text-lg font-bold tracking-tight text-[#1F1F1F] dark:text-[#E3E3E3] whitespace-nowrap">
+                gmailmanager
               </span>
             )}
           </div>
 
-          {/* Desktop collapse button */}
           <button
             type="button"
             onClick={onToggleCollapse}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 transition-colors"
+            className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-[#9AA0A6] dark:hover:bg-[#282A2C] dark:hover:text-[#E3E3E3] transition-colors"
           >
             {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
 
-          {/* Mobile close button */}
           <button
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 dark:text-[#9AA0A6] dark:hover:bg-[#282A2C]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -113,15 +110,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   collapsed ? 'justify-center px-2' : ''
                 } ${
                   isActive
-                    ? 'bg-gradient-to-r from-blue-600/12 to-indigo-600/10 text-blue-700 dark:from-blue-500/20 dark:to-indigo-500/15 dark:text-blue-300'
-                    : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
+                    ? 'bg-gradient-to-r from-[#4285F4]/14 via-[#9B72CB]/12 to-[#D96570]/10 text-[#1A73E8] dark:from-[#4285F4]/22 dark:via-[#9B72CB]/18 dark:to-[#D96570]/14 dark:text-[#8AB4F8]'
+                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-[#9AA0A6] dark:hover:bg-[#282A2C] dark:hover:text-[#E3E3E3]'
                 }`}
               >
                 <Icon
                   className={`h-4.5 w-4.5 shrink-0 transition-colors ${
                     isActive
-                      ? 'text-blue-600 dark:text-blue-400'
-                      : 'text-slate-400 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-200'
+                      ? 'text-[#4285F4] dark:text-[#8AB4F8]'
+                      : 'text-neutral-400 group-hover:text-neutral-700 dark:text-[#9AA0A6] dark:group-hover:text-[#E3E3E3]'
                   }`}
                 />
                 {!collapsed && <span className="truncate">{item.label}</span>}
@@ -132,19 +129,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Bottom Gmail Connection Status */}
-      <div className="p-3 border-t border-slate-200/80 dark:border-slate-800">
+      <div className="p-3 border-t border-neutral-200/80 dark:border-[#2D2E30]">
         {gmailConnected ? (
           collapsed ? (
             <button
               type="button"
               onClick={() => onSelectView('settings')}
               title={`Gmail Connected: ${gmailEmail ?? 'Active'}`}
-              className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60"
+              className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-[#282A2C] dark:text-emerald-400 border border-emerald-200/80 dark:border-[#333537]"
             >
               <Mail className="h-4.5 w-4.5" />
             </button>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/70">
+            <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-[#333537] dark:bg-[#131314]">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                   Gmail Connected
@@ -155,7 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={onSyncGmail}
                     disabled={isSyncingGmail}
                     title="Sync Gmail threads"
-                    className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 transition-colors disabled:opacity-50"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-neutral-500 hover:bg-white hover:text-neutral-800 dark:text-[#9AA0A6] dark:hover:bg-[#282A2C] dark:hover:text-[#E3E3E3] transition-colors disabled:opacity-50"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${isSyncingGmail ? 'animate-spin' : ''}`} />
                   </button>
@@ -163,25 +160,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     type="button"
                     onClick={onDisconnectGmail}
                     title="Disconnect Gmail"
-                    className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-rose-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-400 transition-colors"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-neutral-500 hover:bg-white hover:text-rose-600 dark:text-[#9AA0A6] dark:hover:bg-[#282A2C] dark:hover:text-rose-400 transition-colors"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
-              <p className="mt-1 truncate text-xs text-slate-600 dark:text-slate-300" title={gmailEmail ?? undefined}>
+              <p className="mt-1 truncate text-xs text-neutral-600 dark:text-[#C4C7C5]" title={gmailEmail ?? undefined}>
                 {gmailEmail}
               </p>
               <div className="mt-3">
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-[#9AA0A6] tabular-nums">
                   <span>Daily limit</span>
                   <span>
                     {sentToday} / {dailyLimit}
                   </span>
                 </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-[#282A2C]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300"
+                    className="h-full rounded-full gemini-gradient transition-all duration-300"
                     style={{ width: `${quotaPercent}%` }}
                   />
                 </div>
@@ -194,23 +191,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onConnectGmail}
             disabled={isConnectingGmail}
             title="Connect Gmail"
-            className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm hover:opacity-95 transition-opacity disabled:opacity-60"
+            className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl gemini-gradient text-white shadow-sm hover:opacity-95 transition-opacity disabled:opacity-60"
           >
             <Mail className="h-4.5 w-4.5" />
           </button>
         ) : (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/70">
-            <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+          <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-[#333537] dark:bg-[#131314]">
+            <p className="text-xs font-semibold text-[#1F1F1F] dark:text-[#E3E3E3]">
               Gmail OAuth2 Sync
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Connect your Google Workspace inbox to send and track replies live.
+            <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-[#9AA0A6]">
+              Connect your Google Workspace inbox to import full history and send emails.
             </p>
             <button
               type="button"
               onClick={onConnectGmail}
               disabled={isConnectingGmail}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 transition-all disabled:opacity-60 whitespace-nowrap"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl gemini-gradient gemini-gradient-hover px-3 py-2 text-xs font-semibold text-white shadow-sm transition-all disabled:opacity-60 whitespace-nowrap"
             >
               <Mail className="h-3.5 w-3.5" />
               <span>{isConnectingGmail ? 'Connecting...' : 'Connect Gmail'}</span>
@@ -223,7 +220,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out ${
           collapsed ? 'w-[72px]' : 'w-64'
@@ -232,11 +228,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
-      {/* Mobile Drawer Overlay */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

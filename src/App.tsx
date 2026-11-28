@@ -60,24 +60,24 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [enteredWithoutLogin, setEnteredWithoutLogin] = useState(false);
 
+  // Dark mode (Google dark gray) is default unless user explicitly switches to light mode
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      const saved = window.localStorage.getItem('beaconmail_theme');
-      if (saved === 'dark') return true;
+      const saved = window.localStorage.getItem('gmailmanager_theme');
       if (saved === 'light') return false;
-      return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+      return true;
     }
-    return false;
+    return true;
   });
 
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) {
       root.classList.add('dark');
-      window.localStorage.setItem('beaconmail_theme', 'dark');
+      window.localStorage.setItem('gmailmanager_theme', 'dark');
     } else {
       root.classList.remove('dark');
-      window.localStorage.setItem('beaconmail_theme', 'light');
+      window.localStorage.setItem('gmailmanager_theme', 'light');
     }
   }, [darkMode]);
 
@@ -255,7 +255,7 @@ export default function App() {
       return;
     }
     await syncGmailWorkspace(token);
-    showToast('Synced latest Gmail stats and threads');
+    showToast('Synced full Gmail sending history and threads');
   };
 
   const handleSendTrackedEmail = async (payload: {
@@ -299,7 +299,7 @@ export default function App() {
         recipientName: payload.to.split('@')[0],
         recipientEmail: payload.to,
         company: payload.to.split('@')[1] ?? 'Gmail',
-        campaignName: 'BeaconMail Test Send',
+        campaignName: 'gmailmanager Test Send',
         detail: `Dispatched tracked email: "${payload.subject}"`,
         timestamp: 'Just now',
         trackingId: result.trackingId,
@@ -344,7 +344,7 @@ export default function App() {
         recipientName: target.to.split('@')[0],
         recipientEmail: target.to,
         company: target.to.split('@')[1] ?? 'Gmail',
-        campaignName: 'BeaconMail Tracking Test',
+        campaignName: 'gmailmanager Tracking Test',
         detail:
           eventType === 'open'
             ? `Open pixel hit recorded for "${target.subject}"`
@@ -429,7 +429,6 @@ export default function App() {
     setComposeOpen(true);
   };
 
-  // Start / Login Gate: User can Sign in with Google OR click "Use without login"
   if (!gmailConnected && !enteredWithoutLogin) {
     return (
       <ConnectGmailGate
@@ -444,7 +443,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F8F9FA] text-slate-900 dark:bg-[#0F172A] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex bg-[#F8F9FA] text-[#1F1F1F] dark:bg-[#131314] dark:text-[#E3E3E3] transition-colors duration-200">
       <Sidebar
         activeView={activeView}
         onSelectView={setActiveView}
@@ -474,8 +473,8 @@ export default function App() {
           onOpenComposeModal={() =>
             openComposeWith(
               gmailEmail ?? '',
-              'BeaconMail tracking verification',
-              `Hi there,\n\nTesting Gmail API delivery and tracking instrumentation.\nhttps://beaconmail.example.com/benchmarks\n\nBest regards`
+              'gmailmanager tracking verification',
+              `Hi there,\n\nTesting Gmail API delivery and tracking instrumentation.\nhttps://gmailmanager.example.com/benchmarks\n\nBest regards`
             )
           }
           notifications={notifications}
@@ -509,8 +508,8 @@ export default function App() {
               onOpenComposeModal={() =>
                 openComposeWith(
                   gmailEmail ?? '',
-                  'BeaconMail tracking verification',
-                  `Hi there,\n\nTesting Gmail API delivery and tracking instrumentation.\nhttps://beaconmail.example.com/benchmarks\n\nBest regards`
+                  'gmailmanager tracking verification',
+                  `Hi there,\n\nTesting Gmail API delivery and tracking instrumentation.\nhttps://gmailmanager.example.com/benchmarks\n\nBest regards`
                 )
               }
               onSimulateTrackedEvent={handleSimulateTrackedEvent}
@@ -528,7 +527,7 @@ export default function App() {
                 openComposeWith(
                   gmailEmail ?? '',
                   campaign.subject,
-                  `Hi there,\n\nSending a test email for campaign "${campaign.name}".\nhttps://beaconmail.example.com/benchmarks\n\nBest regards`
+                  `Hi there,\n\nSending a test email for campaign "${campaign.name}".\nhttps://gmailmanager.example.com/benchmarks\n\nBest regards`
                 )
               }
             />
@@ -600,7 +599,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 rounded-xl border border-slate-200 bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg dark:border-slate-700 dark:bg-white dark:text-slate-900"
+          className="fixed bottom-5 right-5 z-50 rounded-xl border border-neutral-200 bg-[#1F1F1F] px-4 py-2.5 text-xs font-medium text-white shadow-lg dark:border-[#333537] dark:bg-[#E3E3E3] dark:text-[#131314]"
         >
           {toastMessage}
         </div>

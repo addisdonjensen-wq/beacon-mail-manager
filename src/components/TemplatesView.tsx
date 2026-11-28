@@ -80,10 +80,10 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white text-balance">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[#1F1F1F] dark:text-[#E3E3E3] text-balance">
             Outreach Templates
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-neutral-500 dark:text-[#9AA0A6]">
             Preview merge tags and verify open-pixel &amp; click-tracking instrumentation before sending via Gmail.
           </p>
         </div>
@@ -91,7 +91,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 text-xs font-semibold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 transition-all whitespace-nowrap shrink-0 self-start sm:self-auto"
+          className="inline-flex h-10 items-center gap-2 rounded-xl gemini-gradient gemini-gradient-hover px-4 text-xs font-semibold text-white shadow-sm transition-all whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>New Template</span>
@@ -101,7 +101,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-3">
           {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-[#162032] dark:text-slate-400">
+            <div className="rounded-2xl border border-neutral-200 bg-white p-8 text-center text-sm text-neutral-500 dark:border-[#333537] dark:bg-[#1E1F20] dark:text-[#9AA0A6]">
               No templates match your search.
             </div>
           ) : (
@@ -114,22 +114,22 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                   onClick={() => setSelectedId(tpl.id)}
                   className={`w-full text-left rounded-2xl border p-4 transition-all ${
                     isSelected
-                      ? 'border-blue-600 bg-blue-50/40 dark:border-blue-500 dark:bg-blue-950/25'
-                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-[#162032] dark:hover:border-slate-700'
+                      ? 'border-[#4285F4] bg-[#4285F4]/8 dark:border-[#8AB4F8] dark:bg-[#282A2C]'
+                      : 'border-neutral-200 bg-white hover:border-neutral-300 dark:border-[#333537] dark:bg-[#1E1F20] dark:hover:border-[#5F6368]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+                    <span className="font-display text-sm font-semibold text-[#1F1F1F] dark:text-[#E3E3E3]">
                       {tpl.name}
                     </span>
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-medium text-neutral-500 dark:text-[#9AA0A6]">
                       {tpl.category}
                     </span>
                   </div>
-                  <p className="mt-1 truncate text-xs text-slate-600 dark:text-slate-300">
+                  <p className="mt-1 truncate text-xs text-neutral-600 dark:text-[#C4C7C5]">
                     {tpl.subject}
                   </p>
-                  <div className="mt-3 text-xs text-slate-400 dark:text-slate-500">
+                  <div className="mt-3 text-xs text-neutral-400 dark:text-[#9AA0A6]">
                     {tpl.updatedAt}
                   </div>
                 </button>
@@ -139,13 +139,13 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
         </div>
 
         {activeTemplate && (
-          <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#162032]">
-            <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+          <div className="lg:col-span-7 rounded-2xl border border-neutral-200 bg-white p-6 dark:border-[#333537] dark:bg-[#1E1F20]">
+            <div className="flex flex-col gap-3 border-b border-neutral-200 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#2D2E30]">
               <div>
-                <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+                <h3 className="font-display text-base font-semibold text-[#1F1F1F] dark:text-[#E3E3E3]">
                   {activeTemplate.name}
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-xs text-neutral-500 dark:text-[#9AA0A6]">
                   Live merge preview &amp; tracking instrumentation
                 </p>
               </div>
@@ -154,7 +154,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowTrackingCode((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-[#333537] dark:text-[#E3E3E3] dark:hover:bg-[#282A2C]"
                 >
                   {showTrackingCode ? (
                     <>
@@ -171,7 +171,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onUseTemplate(mergedSubject, mergedBody)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:from-blue-700 hover:to-indigo-700"
+                  className="inline-flex items-center gap-1.5 rounded-xl gemini-gradient gemini-gradient-hover px-3.5 py-1.5 text-xs font-semibold text-white"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Send via Gmail</span>
@@ -181,7 +181,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-medium text-neutral-500 dark:text-[#9AA0A6] mb-1">
                   Test {'{{first_name}}'}
                 </label>
                 <input
@@ -189,11 +189,11 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                   value={previewFirstName}
                   onChange={(e) => setPreviewFirstName(e.target.value)}
                   placeholder="Enter recipient first name"
-                  className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="h-9 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-xs text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-medium text-neutral-500 dark:text-[#9AA0A6] mb-1">
                   Test {'{{company}}'}
                 </label>
                 <input
@@ -201,25 +201,25 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                   value={previewCompany}
                   onChange={(e) => setPreviewCompany(e.target.value)}
                   placeholder="Enter recipient company"
-                  className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="h-9 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-xs text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                 />
               </div>
             </div>
 
-            <div className="mt-5 space-y-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <div className="mt-5 space-y-3 border-t border-neutral-100 pt-4 dark:border-[#2D2E30]">
               <div className="text-xs">
-                <span className="font-medium text-slate-500 dark:text-slate-400">Subject: </span>
-                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                <span className="font-medium text-neutral-500 dark:text-[#9AA0A6]">Subject: </span>
+                <span className="font-semibold text-[#1F1F1F] dark:text-[#E3E3E3]">
                   {mergedSubject}
                 </span>
               </div>
 
               {showTrackingCode ? (
-                <pre className="max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200 whitespace-pre-wrap break-all dark:border-slate-800">
+                <pre className="max-h-72 overflow-y-auto rounded-xl border border-neutral-200 bg-[#131314] p-4 font-mono text-xs leading-relaxed text-[#E3E3E3] whitespace-pre-wrap break-all dark:border-[#333537]">
                   {instrumentedPreview}
                 </pre>
               ) : (
-                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm leading-relaxed text-slate-800 whitespace-pre-wrap dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-200">
+                <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 text-sm leading-relaxed text-neutral-800 whitespace-pre-wrap dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]">
                   {mergedBody}
                 </div>
               )}
@@ -229,16 +229,16 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
       </div>
 
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
-              <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-[#333537] dark:bg-[#1E1F20]">
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-4 dark:border-[#2D2E30]">
+              <h3 className="font-display text-base font-semibold text-[#1F1F1F] dark:text-[#E3E3E3]">
                 Create Email Template
               </h3>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="text-neutral-400 hover:text-neutral-600 dark:hover:text-[#E3E3E3]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -247,7 +247,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
             <form onSubmit={handleCreateTemplate} className="mt-4 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-neutral-700 dark:text-[#C4C7C5] mb-1">
                     Template Name
                   </label>
                   <input
@@ -256,17 +256,17 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="e.g., Outbound Demo Follow-up"
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-neutral-700 dark:text-[#C4C7C5] mb-1">
                     Category
                   </label>
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                   >
                     <option value="Cold Outreach">Cold Outreach</option>
                     <option value="Follow-Up">Follow-Up</option>
@@ -276,7 +276,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-neutral-700 dark:text-[#C4C7C5] mb-1">
                   Subject Line
                 </label>
                 <input
@@ -285,12 +285,12 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                   value={newSubject}
                   onChange={(e) => setNewSubject(e.target.value)}
                   placeholder="Quick idea for {{company}}"
-                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-neutral-700 dark:text-[#C4C7C5] mb-1">
                   Template Body (supports {'{{first_name}}'}, {'{{company}}'})
                 </label>
                 <textarea
@@ -299,7 +299,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                   value={newBody}
                   onChange={(e) => setNewBody(e.target.value)}
                   placeholder="Hi {{first_name}}, ..."
-                  className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="w-full rounded-xl border border-neutral-200 bg-white p-3 text-sm text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                 />
               </div>
 
@@ -307,13 +307,13 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                  className="rounded-xl border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 dark:border-[#333537] dark:text-[#C4C7C5]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2 text-xs font-semibold text-white"
+                  className="rounded-xl gemini-gradient gemini-gradient-hover px-5 py-2 text-xs font-semibold text-white"
                 >
                   Save Template
                 </button>

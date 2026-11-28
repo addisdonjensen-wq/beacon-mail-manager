@@ -98,24 +98,6 @@ export async function fetchGmailProfile(accessToken: string): Promise<GmailProfi
   return res.json();
 }
 
-export async function fetchSentTodayCount(accessToken: string): Promise<number> {
-  const now = new Date();
-  const startOfDayEpoch = Math.floor(
-    new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 1000
-  );
-  const query = encodeURIComponent(`in:sent after:${startOfDayEpoch}`);
-  const res = await fetch(`${GMAIL_API_BASE}/messages?q=${query}&maxResults=100`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-
-  if (!res.ok) {
-    throw new Error(`Failed to fetch daily sent count (${res.status})`);
-  }
-
-  const data = await res.json();
-  return Array.isArray(data.messages) ? data.messages.length : 0;
-}
-
 function parseEmailHeaderAddress(raw: string): { name: string; email: string } {
   const match = raw.match(/^(?:"?([^"]*)"?\s)?<?([^<>@\s]+@[^<>@\s]+)>?$/);
   if (match) {
@@ -163,28 +145,112 @@ function toDayKey(epochMs: number): string {
   ).padStart(2, '0')}`;
 }
 
+interface GmailMessageMeta {
+  id: string;
+  threadId: string;
+  internalDate?: string;
+  snippet?: string;
+  labelIds?: string[];
+  payload?: { headers?: Array<{ name: string; value: string }> };
+}
+
 /**
- * Fetches real Gmail profile, SENT label total, recent sent & inbox threads,
- * bounce notices, real 30-day activity buckets, and real recipients from your mailbox.
+ * Paginates Gmail message IDs up to maxTotal items (no 20-item cap).
+ */
+async function listPaginatedMessageIds(
+  accessToken: string,
+  params: { labelIds?: string; q?: string; maxTotal?: number }
+): Promise<Array<{ id: string; threadId: string }>> {
+  const headers = { Authorization: `Bearer ${accessToken}` };
+  const collected: Array<{ id: string; threadId: string }> = [];
+  let pageToken: string | undefined;
+  const maxTotal = params.maxTotal ?? 500;
+
+  while (collected.length < maxTotal) {
+    const url = new URL(`${GMAIL_API_BASE}/messages`);
+    url.searchParams.set('maxResults', String(Math.min(250, maxTotal - collected.length)));
+    if (params.labelIds) url.searchParams.set('labelIds', params.labelIds);
+    if (params.q) url.searchParams.set('q', params.q);
+    if (pageToken) url.searchParams.set('pageToken', pageToken);
+
+    const res = await fetch(url.toString(), { headers });
+    if (!res.ok) break;
+
+    const data = await res.json();
+    if (Array.isArray(data.messages)) {
+      collected.push(...data.messages);
+    }
+    if (!data.nextPageToken) break;
+    pageToken = data.nextPageToken;
+  }
+
+  return collected.slice(0, maxTotal);
+}
+
+/**
+ * Fetches message metadata in concurrent batches so full sending history loads quickly
+ * without hitting browser connection limits.
+ */
+async function fetchMessagesMetadataBatched(
+  accessToken: string,
+  ids: string[],
+  batchSize = 25
+): Promise<GmailMessageMeta[]> {
+  const headers = { Authorization: `Bearer ${accessToken}` };
+  const results: GmailMessageMeta[] = [];
+
+  for (let i = 0; i < ids.length; i += batchSize) {
+    const chunk = ids.slice(i, i + batchSize);
+    const batch = await Promise.all(
+      chunk.map(async (id) => {
+        const res = await fetch(
+          `${GMAIL_API_BASE}/messages/${id}?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Date`,
+          { headers }
+        );
+        if (!res.ok) return null;
+        return res.json() as Promise<GmailMessageMeta>;
+      })
+    );
+    batch.forEach((m) => {
+      if (m) results.push(m);
+    });
+  }
+
+  return results;
+}
+
+/**
+ * Fetches full recent Gmail sending history (up to 500 sent messages across pages),
+ * exact sent-today count verified against local midnight, replies, bounces,
+ * and complete 30-day chart buckets without capping at 20.
  */
 export async function fetchGmailWorkspaceData(
   accessToken: string
 ): Promise<GmailWorkspaceSyncResult> {
   const headers = { Authorization: `Bearer ${accessToken}` };
 
-  const [profile, sentTodayCount, sentLabelRes, sentThreadsRes, bounceRes] = await Promise.all([
+  const now = new Date();
+  const startOfTodayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  // Query 32 days back using YYYY/MM/DD to capture the full 30-day window accurately across timezones
+  const thirtyTwoDaysAgo = new Date(startOfTodayMs - 32 * 86400 * 1000);
+  const afterDateStr = `${thirtyTwoDaysAgo.getFullYear()}/${String(
+    thirtyTwoDaysAgo.getMonth() + 1
+  ).padStart(2, '0')}/${String(thirtyTwoDaysAgo.getDate()).padStart(2, '0')}`;
+
+  const [profile, sentLabelRes, recentSentRefs, bounceRefs, recentThreadsRes] = await Promise.all([
     fetchGmailProfile(accessToken),
-    fetchSentTodayCount(accessToken),
     fetch(`${GMAIL_API_BASE}/labels/SENT`, { headers }),
-    fetch(`${GMAIL_API_BASE}/threads?q=${encodeURIComponent('in:sent')}&maxResults=25`, {
-      headers,
+    // Fetch up to 500 sent messages from the last 32 days (or all SENT if fewer)
+    listPaginatedMessageIds(accessToken, {
+      labelIds: 'SENT',
+      q: `after:${afterDateStr}`,
+      maxTotal: 500,
     }),
-    fetch(
-      `${GMAIL_API_BASE}/messages?q=${encodeURIComponent(
-        'from:mailer-daemon OR subject:"Delivery Status Notification"'
-      )}&maxResults=20`,
-      { headers }
-    ),
+    listPaginatedMessageIds(accessToken, {
+      q: 'from:mailer-daemon OR subject:"Delivery Status Notification"',
+      maxTotal: 100,
+    }),
+    fetch(`${GMAIL_API_BASE}/threads?maxResults=30`, { headers }),
   ]);
 
   let totalSentAllTime = 0;
@@ -193,154 +259,204 @@ export async function fetchGmailWorkspaceData(
     totalSentAllTime = sentLabel.messagesTotal ?? 0;
   }
 
-  let totalBouncesDetected = 0;
-  if (bounceRes.ok) {
-    const bounceData = await bounceRes.json();
-    totalBouncesDetected = Array.isArray(bounceData.messages) ? bounceData.messages.length : 0;
+  // If the after: filter returned 0 but SENT label has messages, fall back to full SENT history
+  let sentRefsToFetch = recentSentRefs;
+  if (sentRefsToFetch.length === 0 && totalSentAllTime > 0) {
+    sentRefsToFetch = await listPaginatedMessageIds(accessToken, {
+      labelIds: 'SENT',
+      maxTotal: 500,
+    });
   }
 
-  const threadIds: string[] = [];
-  if (sentThreadsRes.ok) {
-    const listData = await sentThreadsRes.json();
-    if (Array.isArray(listData.threads)) {
-      listData.threads.forEach((t: { id: string }) => threadIds.push(t.id));
-    }
-  }
+  // Fetch metadata for ALL retrieved sent messages (not capped at 20!)
+  const sentMessages = await fetchMessagesMetadataBatched(
+    accessToken,
+    sentRefsToFetch.map((m) => m.id),
+    30
+  );
 
-  // Also grab top inbox threads so newly connected accounts with 0 sent still show recent threads
-  if (threadIds.length < 10) {
-    const inboxRes = await fetch(`${GMAIL_API_BASE}/threads?maxResults=12`, { headers });
-    if (inboxRes.ok) {
-      const inboxData = await inboxRes.json();
-      if (Array.isArray(inboxData.threads)) {
-        inboxData.threads.forEach((t: { id: string }) => {
-          if (!threadIds.includes(t.id)) threadIds.push(t.id);
-        });
-      }
-    }
-  }
+  // Also fetch bounce metadata to plot bounces accurately on the 30-day diagram
+  const bounceMessages = await fetchMessagesMetadataBatched(
+    accessToken,
+    bounceRefs.slice(0, 100).map((m) => m.id),
+    25
+  );
 
   const buckets = buildEmpty30DayBuckets();
   const contactMap = new Map<string, Contact>();
   const activities: ActivityEvent[] = [];
-  const threads: GmailThreadSummary[] = [];
-  let totalRepliesDetected = 0;
   const userEmailLower = profile.emailAddress.toLowerCase();
 
-  const detailResults = await Promise.all(
-    threadIds.slice(0, 20).map(async (tid) => {
-      const res = await fetch(
-        `${GMAIL_API_BASE}/threads/${tid}?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Date`,
-        { headers }
-      );
-      if (!res.ok) return null;
-      return res.json();
-    })
+  let sentTodayCount = 0;
+  const sentThreadIdSet = new Set<string>();
+
+  const getHeader = (msg: GmailMessageMeta, name: string): string =>
+    msg.payload?.headers?.find((h) => h.name.toLowerCase() === name.toLowerCase())?.value || '';
+
+  // Sort sent messages newest-first by internalDate
+  sentMessages.sort(
+    (a, b) => Number(b.internalDate || 0) - Number(a.internalDate || 0)
   );
 
-  for (const detail of detailResults) {
-    if (!detail || !Array.isArray(detail.messages) || detail.messages.length === 0) continue;
-
-    const messages = detail.messages as Array<{
-      id: string;
-      internalDate?: string;
-      snippet?: string;
-      labelIds?: string[];
-      payload?: { headers?: Array<{ name: string; value: string }> };
-    }>;
-
-    const getHeader = (
-      msg: (typeof messages)[number],
-      name: string
-    ): string =>
-      msg.payload?.headers?.find((h) => h.name.toLowerCase() === name.toLowerCase())?.value || '';
-
-    const firstMsg = messages[0];
-    const lastMsg = messages[messages.length - 1];
-    const subject = getHeader(firstMsg, 'Subject') || '(No subject)';
-    const lastFrom = getHeader(lastMsg, 'From') || 'Unknown';
-    const firstTo = getHeader(firstMsg, 'To') || '';
-    const lastDate = getHeader(lastMsg, 'Date') || '';
-    const lastLabels = lastMsg.labelIds || [];
-
-    const hasSentMsg = messages.some((m) => (m.labelIds || []).includes('SENT'));
-    const hasIncomingReply =
-      hasSentMsg &&
-      messages.some((m) => {
-        const fromAddr = parseEmailHeaderAddress(getHeader(m, 'From')).email.toLowerCase();
-        return fromAddr && fromAddr !== userEmailLower && !(m.labelIds || []).includes('SENT');
-      });
-
-    if (hasIncomingReply) {
-      totalRepliesDetected += 1;
+  for (const msg of sentMessages) {
+    const epochMs = Number(msg.internalDate || 0);
+    if (epochMs >= startOfTodayMs) {
+      sentTodayCount += 1;
     }
 
-    threads.push({
-      id: detail.id,
-      subject,
-      from: lastFrom,
-      to: firstTo,
-      snippet: lastMsg.snippet || '',
-      date: lastDate,
-      unread: lastLabels.includes('UNREAD'),
-      messageCount: messages.length,
-      hasReply: hasIncomingReply,
-    });
+    if (msg.threadId) {
+      sentThreadIdSet.add(msg.threadId);
+    }
 
-    // Bucket real messages into the 30-day chart & activity feed
-    for (const msg of messages) {
-      const epochMs = Number(msg.internalDate || 0);
-      const dayKey = epochMs ? toDayKey(epochMs) : '';
-      const bucket = dayKey ? buckets.get(dayKey) : undefined;
-      const isSent = (msg.labelIds || []).includes('SENT');
-      const fromParsed = parseEmailHeaderAddress(getHeader(msg, 'From'));
-      const toParsed = parseEmailHeaderAddress(getHeader(msg, 'To'));
-      const isBounce =
-        fromParsed.email.toLowerCase().includes('mailer-daemon') ||
-        subject.toLowerCase().includes('delivery status notification');
+    const dayKey = epochMs ? toDayKey(epochMs) : '';
+    const bucket = dayKey ? buckets.get(dayKey) : undefined;
+    if (bucket) {
+      bucket.sent += 1;
+    }
 
-      if (bucket) {
-        if (isSent) bucket.sent += 1;
-        else if (isBounce) bucket.bounced += 1;
-        else if (hasSentMsg) bucket.replied += 1;
+    const subject = getHeader(msg, 'Subject') || '(No subject)';
+    const toRaw = getHeader(msg, 'To');
+    const toParsed = parseEmailHeaderAddress(toRaw);
+
+    if (toParsed.email && toParsed.email.toLowerCase() !== userEmailLower) {
+      const key = toParsed.email.toLowerCase();
+      if (!contactMap.has(key)) {
+        const parts = toParsed.name.split(/\s+/);
+        const domain = key.split('@')[1] || '';
+        const companyGuess = domain.split('.')[0]
+          ? domain.split('.')[0].charAt(0).toUpperCase() + domain.split('.')[0].slice(1)
+          : 'Contact';
+
+        contactMap.set(key, {
+          id: `cnt_${key}`,
+          firstName: parts[0] || toParsed.email.split('@')[0],
+          lastName: parts.slice(1).join(' '),
+          email: toParsed.email,
+          company: companyGuess,
+          role: 'Gmail Recipient',
+          listId: 'lst_gmail_synced',
+          stage: 'Contacted',
+          lastActivity: formatRelativeTime(epochMs),
+        });
       }
+    }
 
-      if (isSent && toParsed.email && toParsed.email.toLowerCase() !== userEmailLower) {
-        const key = toParsed.email.toLowerCase();
-        if (!contactMap.has(key)) {
-          const parts = toParsed.name.split(/\s+/);
-          const domain = key.split('@')[1] || '';
-          const companyGuess = domain.split('.')[0]
-            ? domain.split('.')[0].charAt(0).toUpperCase() + domain.split('.')[0].slice(1)
-            : 'Contact';
+    if (activities.length < 40) {
+      activities.push({
+        id: `gm_${msg.id}`,
+        type: 'sent',
+        recipientName: toParsed.name,
+        recipientEmail: toParsed.email || 'Unknown recipient',
+        company: (toParsed.email.split('@')[1] || 'Gmail').toLowerCase(),
+        campaignName: 'Gmail Sent History',
+        detail: `Sent: ${subject}`,
+        timestamp: formatRelativeTime(epochMs),
+      });
+    }
+  }
 
-          contactMap.set(key, {
-            id: `cnt_${key}`,
-            firstName: parts[0] || toParsed.email.split('@')[0],
-            lastName: parts.slice(1).join(' '),
-            email: toParsed.email,
-            company: companyGuess,
-            role: 'Gmail Recipient',
-            listId: 'lst_gmail_synced',
-            stage: hasIncomingReply ? 'Replied' : 'Contacted',
-            lastActivity: formatRelativeTime(epochMs),
+  for (const bMsg of bounceMessages) {
+    const epochMs = Number(bMsg.internalDate || 0);
+    const dayKey = epochMs ? toDayKey(epochMs) : '';
+    const bucket = dayKey ? buckets.get(dayKey) : undefined;
+    if (bucket) {
+      bucket.bounced += 1;
+    }
+  }
+
+  // Inspect unique sent threads + recent inbox threads (up to 40) to detect replies accurately
+  const threadIdCandidates = Array.from(sentThreadIdSet).slice(0, 35);
+  if (recentThreadsRes.ok) {
+    const recentThreadsData = await recentThreadsRes.json();
+    if (Array.isArray(recentThreadsData.threads)) {
+      for (const t of recentThreadsData.threads as Array<{ id: string }>) {
+        if (!threadIdCandidates.includes(t.id) && threadIdCandidates.length < 45) {
+          threadIdCandidates.push(t.id);
+        }
+      }
+    }
+  }
+
+  const threads: GmailThreadSummary[] = [];
+  let totalRepliesDetected = 0;
+
+  for (let i = 0; i < threadIdCandidates.length; i += 15) {
+    const chunk = threadIdCandidates.slice(i, i + 15);
+    const threadDetails = await Promise.all(
+      chunk.map(async (tid) => {
+        const res = await fetch(
+          `${GMAIL_API_BASE}/threads/${tid}?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Date`,
+          { headers }
+        );
+        if (!res.ok) return null;
+        return res.json();
+      })
+    );
+
+    for (const detail of threadDetails) {
+      if (!detail || !Array.isArray(detail.messages) || detail.messages.length === 0) continue;
+      const msgs = detail.messages as GmailMessageMeta[];
+      const firstMsg = msgs[0];
+      const lastMsg = msgs[msgs.length - 1];
+
+      const subject = getHeader(firstMsg, 'Subject') || '(No subject)';
+      const lastFrom = getHeader(lastMsg, 'From') || 'Unknown';
+      const firstTo = getHeader(firstMsg, 'To') || '';
+      const lastDate = getHeader(lastMsg, 'Date') || '';
+      const lastLabels = lastMsg.labelIds || [];
+
+      const hasSentMsg = msgs.some((m) => (m.labelIds || []).includes('SENT'));
+      const replyMsgs = hasSentMsg
+        ? msgs.filter((m) => {
+            const fromAddr = parseEmailHeaderAddress(getHeader(m, 'From')).email.toLowerCase();
+            return (
+              fromAddr &&
+              fromAddr !== userEmailLower &&
+              !fromAddr.includes('mailer-daemon') &&
+              !(m.labelIds || []).includes('SENT')
+            );
+          })
+        : [];
+
+      const hasIncomingReply = replyMsgs.length > 0;
+      if (hasIncomingReply) {
+        totalRepliesDetected += 1;
+        for (const rMsg of replyMsgs) {
+          const rEpoch = Number(rMsg.internalDate || 0);
+          const rBucket = rEpoch ? buckets.get(toDayKey(rEpoch)) : undefined;
+          if (rBucket) {
+            rBucket.replied += 1;
+          }
+          const fromParsed = parseEmailHeaderAddress(getHeader(rMsg, 'From'));
+          const contactKey = fromParsed.email.toLowerCase();
+          const existingContact = contactMap.get(contactKey);
+          if (existingContact) {
+            existingContact.stage = 'Replied';
+          }
+          activities.unshift({
+            id: `gm_rep_${rMsg.id}`,
+            type: 'reply',
+            recipientName: fromParsed.name,
+            recipientEmail: fromParsed.email,
+            company: (fromParsed.email.split('@')[1] || 'Gmail').toLowerCase(),
+            campaignName: 'Gmail Thread Reply',
+            detail: `Replied: ${subject}`,
+            timestamp: formatRelativeTime(rEpoch),
           });
         }
       }
 
-      if (activities.length < 25 && (isSent || isBounce || (hasSentMsg && fromParsed.email.toLowerCase() !== userEmailLower))) {
-        const target = isSent ? toParsed : fromParsed;
-        activities.push({
-          id: `gm_${msg.id}`,
-          type: isBounce ? 'bounce' : isSent ? 'sent' : 'reply',
-          recipientName: target.name,
-          recipientEmail: target.email || 'Unknown',
-          company: (target.email.split('@')[1] || 'Gmail').toLowerCase(),
-          campaignName: 'Gmail Synced Thread',
-          detail: `${isSent ? 'Sent' : isBounce ? 'Bounce' : 'Reply'}: ${subject}`,
-          timestamp: formatRelativeTime(epochMs),
-        });
-      }
+      threads.push({
+        id: detail.id,
+        subject,
+        from: lastFrom,
+        to: firstTo,
+        snippet: lastMsg.snippet || '',
+        date: lastDate,
+        unread: lastLabels.includes('UNREAD'),
+        messageCount: msgs.length,
+        hasReply: hasIncomingReply,
+      });
     }
   }
 
@@ -349,11 +465,11 @@ export async function fetchGmailWorkspaceData(
     sentTodayCount,
     totalSentAllTime,
     totalRepliesDetected,
-    totalBouncesDetected,
+    totalBouncesDetected: bounceRefs.length,
     threads,
     dailySeries: Array.from(buckets.values()),
     extractedContacts: Array.from(contactMap.values()),
-    recentActivities: activities,
+    recentActivities: activities.slice(0, 50),
   };
 }
 
@@ -385,7 +501,7 @@ export async function sendTrackedGmailMessage(
     .replace(/>/g, '&gt;')
     .replace(
       /(https?:\/\/[^\s]+)/g,
-      '<a href="$1" style="color:#1a73e8;text-decoration:underline;">$1</a>'
+      '<a href="$1" style="color:#4285F4;text-decoration:underline;">$1</a>'
     )
     .replace(/\n/g, '<br />');
 

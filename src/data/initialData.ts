@@ -26,7 +26,7 @@ export const DEFAULT_TEMPLATES: EmailTemplate[] = [
     body: `Hi {{first_name}},
 
 Wanted to share a quick note tailored to {{company}} — you can review our benchmark summary here:
-https://beaconmail.example.com/benchmarks
+https://gmailmanager.example.com/benchmarks
 
 Would you be open to a brief 10-minute chat this week?
 
@@ -52,7 +52,7 @@ Best regards`,
 ];
 
 export const DEFAULT_TRACKING_DOMAIN: TrackingDomainConfig = {
-  domain: 'track.beaconmail.app',
+  domain: 'track.gmailmanager.app',
   cnameTarget: 'edge.tracking-dns.net',
   verified: false,
   sslActive: false,

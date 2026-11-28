@@ -11,11 +11,11 @@ interface ContactsViewProps {
 }
 
 const STAGE_CLASSES: Record<Contact['stage'], string> = {
-  Replied: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
-  Opened: 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
-  Contacted: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  Queued: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
-  Bounced: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
+  Replied: 'bg-emerald-50 text-emerald-700 dark:bg-[#282A2C] dark:text-[#81C995]',
+  Opened: 'bg-blue-50 text-[#4285F4] dark:bg-[#282A2C] dark:text-[#8AB4F8]',
+  Contacted: 'bg-neutral-100 text-neutral-700 dark:bg-[#282A2C] dark:text-[#C4C7C5]',
+  Queued: 'bg-purple-50 text-[#9B72CB] dark:bg-[#282A2C] dark:text-[#C58AF9]',
+  Bounced: 'bg-rose-50 text-[#D96570] dark:bg-[#282A2C] dark:text-[#F28B82]',
 };
 
 export const ContactsView: React.FC<ContactsViewProps> = ({
@@ -68,7 +68,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'beaconmail-contacts.csv';
+    link.download = 'gmailmanager-contacts.csv';
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -97,10 +97,10 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white text-balance">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[#1F1F1F] dark:text-[#E3E3E3] text-balance">
             Contact Lists
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-neutral-500 dark:text-[#9AA0A6]">
             Recipients automatically synced from your Gmail sent threads plus contacts you add directly.
           </p>
         </div>
@@ -110,7 +110,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
             type="button"
             onClick={handleExportCsv}
             disabled={filteredContacts.length === 0}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors whitespace-nowrap disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-[#333537] dark:bg-[#1E1F20] dark:text-[#E3E3E3] dark:hover:bg-[#282A2C] transition-colors whitespace-nowrap disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Download CSV</span>
@@ -118,7 +118,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
           <button
             type="button"
             onClick={() => setAddModalOpen(true)}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 text-xs font-semibold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 transition-all whitespace-nowrap"
+            className="inline-flex h-10 items-center gap-2 rounded-xl gemini-gradient gemini-gradient-hover px-4 text-xs font-semibold text-white shadow-sm transition-all whitespace-nowrap"
           >
             <UserPlus className="h-3.5 w-3.5" />
             <span>Add Contact</span>
@@ -138,19 +138,19 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
               onClick={() => setSelectedListId(isSelected ? 'all' : list.id)}
               className={`text-left rounded-2xl border p-4 transition-all ${
                 isSelected
-                  ? 'border-blue-600 bg-blue-50/40 dark:border-blue-500 dark:bg-blue-950/25'
-                  : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-[#162032] dark:hover:border-slate-700'
+                  ? 'border-[#4285F4] bg-[#4285F4]/8 dark:border-[#8AB4F8] dark:bg-[#282A2C]'
+                  : 'border-neutral-200 bg-white hover:border-neutral-300 dark:border-[#333537] dark:bg-[#1E1F20] dark:hover:border-[#5F6368]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-sm font-semibold text-slate-900 dark:text-white truncate">
+                <span className="font-display text-sm font-semibold text-[#1F1F1F] dark:text-[#E3E3E3] truncate">
                   {list.name}
                 </span>
-                <span className="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums">
+                <span className="font-mono text-xs font-semibold text-[#4285F4] dark:text-[#8AB4F8] tabular-nums">
                   {count} {count === 1 ? 'contact' : 'contacts'}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-neutral-500 dark:text-[#9AA0A6]">
                 {list.description}
               </p>
             </button>
@@ -159,9 +159,9 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
       </div>
 
       {/* Contacts Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#162032] overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-3.5 dark:border-slate-800">
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+      <div className="rounded-2xl border border-neutral-200 bg-white dark:border-[#333537] dark:bg-[#1E1F20] overflow-hidden">
+        <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-3.5 dark:border-[#2D2E30]">
+          <span className="text-xs font-semibold text-neutral-700 dark:text-[#E3E3E3]">
             {selectedListId === 'all'
               ? 'All Contacts'
               : contactLists.find((l) => l.id === selectedListId)?.name ?? 'Filtered Contacts'}
@@ -170,7 +170,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
             <button
               type="button"
               onClick={() => setSelectedListId('all')}
-              className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+              className="text-xs font-medium text-[#4285F4] hover:underline dark:text-[#8AB4F8]"
             >
               Show all lists
             </button>
@@ -179,16 +179,16 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
 
         {filteredContacts.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+            <p className="text-sm font-medium text-[#1F1F1F] dark:text-[#E3E3E3]">
               No contacts found yet
             </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-neutral-500 dark:text-[#9AA0A6]">
               Recipients from your Gmail sent history will appear here automatically, or you can add a test contact manually.
             </p>
             <button
               type="button"
               onClick={() => setAddModalOpen(true)}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-xs font-semibold text-white"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl gemini-gradient gemini-gradient-hover px-4 py-2 text-xs font-semibold text-white"
             >
               <UserPlus className="h-3.5 w-3.5" />
               <span>Add First Contact</span>
@@ -198,7 +198,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
+                <tr className="border-b border-neutral-200 bg-neutral-50/80 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:border-[#2D2E30] dark:bg-[#131314] dark:text-[#9AA0A6]">
                   <th className="py-3 pl-6 pr-4">Contact</th>
                   <th className="py-3 px-4">Company &amp; Role</th>
                   <th className="py-3 px-4">Stage</th>
@@ -206,25 +206,25 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
                   <th className="py-3 pl-4 pr-6 text-right">Email</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              <tbody className="divide-y divide-neutral-100 dark:divide-[#2D2E30] text-sm">
                 {filteredContacts.map((contact) => (
                   <tr
                     key={contact.id}
-                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
+                    className="hover:bg-neutral-50/70 dark:hover:bg-[#282A2C]/50 transition-colors"
                   >
                     <td className="py-3.5 pl-6 pr-4">
-                      <div className="font-semibold text-slate-900 dark:text-slate-100">
+                      <div className="font-semibold text-[#1F1F1F] dark:text-[#E3E3E3]">
                         {contact.firstName} {contact.lastName}
                       </div>
-                      <div className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                      <div className="font-mono text-xs text-neutral-500 dark:text-[#9AA0A6]">
                         {contact.email}
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="font-medium text-slate-800 dark:text-slate-200">
+                      <div className="font-medium text-neutral-800 dark:text-[#E3E3E3]">
                         {contact.company}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-neutral-500 dark:text-[#9AA0A6]">
                         {contact.role}
                       </div>
                     </td>
@@ -235,7 +235,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
                         {contact.stage}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-xs text-neutral-500 dark:text-[#9AA0A6] tabular-nums whitespace-nowrap">
                       {contact.lastActivity}
                     </td>
                     <td className="py-3.5 pl-4 pr-6 text-right">
@@ -243,7 +243,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
                         type="button"
                         onClick={() => onEmailContact(contact)}
                         title={`Send tracked email to ${contact.email}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-[#333537] dark:text-[#E3E3E3] dark:hover:bg-[#282A2C] transition-colors"
                       >
                         <Send className="h-3 w-3" />
                         <span>Send</span>
@@ -259,16 +259,16 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
 
       {/* Add Contact Modal */}
       {addModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
-              <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-[#333537] dark:bg-[#1E1F20]">
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-4 dark:border-[#2D2E30]">
+              <h3 className="font-display text-base font-semibold text-[#1F1F1F] dark:text-[#E3E3E3]">
                 Add Contact
               </h3>
               <button
                 type="button"
                 onClick={() => setAddModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="text-neutral-400 hover:text-neutral-600 dark:hover:text-[#E3E3E3]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -277,7 +277,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
             <form onSubmit={handleAddSubmit} className="mt-4 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-neutral-700 dark:text-[#C4C7C5] mb-1">
                     First Name
                   </label>
                   <input
@@ -285,24 +285,24 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
                     required
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-neutral-700 dark:text-[#C4C7C5] mb-1">
                     Last Name
                   </label>
                   <input
                     type="text"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-neutral-700 dark:text-[#C4C7C5] mb-1">
                   Email Address
                 </label>
                 <input
@@ -310,43 +310,43 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-neutral-700 dark:text-[#C4C7C5] mb-1">
                     Company
                   </label>
                   <input
                     type="text"
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-neutral-700 dark:text-[#C4C7C5] mb-1">
                     Role
                   </label>
                   <input
                     type="text"
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-neutral-700 dark:text-[#C4C7C5] mb-1">
                   Assign to List
                 </label>
                 <select
                   value={listId}
                   onChange={(e) => setListId(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm text-[#1F1F1F] dark:border-[#333537] dark:bg-[#131314] dark:text-[#E3E3E3]"
                 >
                   {contactLists.map((l) => (
                     <option key={l.id} value={l.id}>
@@ -360,13 +360,13 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setAddModalOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                  className="rounded-xl border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 dark:border-[#333537] dark:text-[#C4C7C5]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2 text-xs font-semibold text-white"
+                  className="rounded-xl gemini-gradient gemini-gradient-hover px-5 py-2 text-xs font-semibold text-white"
                 >
                   Save Contact
                 </button>
